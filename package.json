@@ -1,0 +1,7 @@
+{
+  "name": "card-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local-first editor for custom 54-card decks",
+  "scripts": { "start": "node server.js" }
+}
