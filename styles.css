@@ -142,3 +142,7 @@ body.dark .preview-lines .preview-line{background:transparent;border-color:#c9c5
 .playing-card::before,.mini-card::before{opacity:var(--watermark-opacity,.07)}
 .watermark-card-preview img{opacity:var(--watermark-opacity,.07)}
 .preview-line{text-align-last:var(--card-body-align,left)}
+.preview-line:nth-last-child(-n+2){width:86%;margin-left:0;margin-right:auto}
+.preview-line:nth-child(6),.preview-line:nth-child(7){width:92%;margin-left:0;margin-right:auto}.preview-line:nth-child(8){width:100%;margin-left:auto;margin-right:auto}
+.preview-line:nth-child(6),.preview-line:nth-child(7){width:96%}.preview-corner-bottom{right:7px}
+.preview-corner-bottom{right:11px}

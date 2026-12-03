@@ -286,7 +286,6 @@ async function saveCardImage() {
     } catch { }
   } else { ctx.fillStyle = deck.deckColor; ctx.textAlign = 'center'; ctx.font = '100px Georgia'; ctx.fillText(card.symbol, 375, 365); }
   ctx.fillStyle = ink; ctx.font = 'bold 56px Georgia'; ctx.textAlign = 'left'; ctx.fillText(card.rank, 42, 80); ctx.font = '48px Georgia'; ctx.fillText(card.symbol, 45, 130);
-  ctx.save(); ctx.translate(710, 970); ctx.rotate(Math.PI); ctx.font = 'bold 56px Georgia'; ctx.fillText(card.rank, 0, 0); ctx.font = '48px Georgia'; ctx.fillText(card.symbol, 3, 50); ctx.restore();
   const type = deck.textStyle || DEFAULT_TEXT_STYLE;
   const titlePx = type.titleSize * 300 / 72, subtitlePx = type.subtitleSize * 300 / 72, bodyPx = type.bodySize * 300 / 72;
   ctx.textAlign = 'center'; ctx.fillStyle = type.titleColor; ctx.font = `bold ${titlePx}px "${type.titleFont}"`; const titleLines = drawWrappedText(ctx, card.title || `${card.rank} of ${card.suit}`, 375, 575, 610, titlePx * 1.12, 2);
@@ -295,15 +294,19 @@ async function saveCardImage() {
   ctx.font = `${bodyPx}px "${type.bodyFont}"`;
   const bodyY = subtitleY + subtitleLines * subtitlePx * 1.15 + 20, bodyStep = bodyPx * type.lineSpacing;
   let storyY = bodyY;
-  card.lines.filter(line => line.trim()).forEach(line => {
-    ctx.save(); ctx.beginPath(); ctx.rect(50, storyY - bodyPx, 650, bodyPx * 1.5); ctx.clip();
+  const storyLines = card.lines.map((line, index) => ({ line, index })).filter(entry => entry.line.trim());
+  storyLines.forEach(({ line, index }) => {
+    const lineRight = index === 5 || index === 6 ? 670 : 700;
+    const lineWidth = lineRight - 50;
+    ctx.save(); ctx.beginPath(); ctx.rect(50, storyY - bodyPx, lineWidth, bodyPx * 1.5); ctx.clip();
     ctx.fillStyle = type.bodyColor;
-    if (type.bodyAlign === 'justify') { ctx.textAlign = 'left'; drawJustifiedText(ctx, line, 50, storyY, 650); }
-    else { ctx.textAlign = type.bodyAlign; ctx.fillText(line, type.bodyAlign === 'center' ? 375 : type.bodyAlign === 'right' ? 700 : 50, storyY); }
+    if (type.bodyAlign === 'justify') { ctx.textAlign = 'left'; drawJustifiedText(ctx, line, 50, storyY, lineWidth); }
+    else { ctx.textAlign = type.bodyAlign; ctx.fillText(line, type.bodyAlign === 'center' ? 50 + lineWidth / 2 : type.bodyAlign === 'right' ? lineRight : 50, storyY); }
     ctx.restore();
-    ctx.strokeStyle = '#dddcd3'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(50, storyY + 9); ctx.lineTo(700, storyY + 9); ctx.stroke();
+    ctx.strokeStyle = '#dddcd3'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(50, storyY + 9); ctx.lineTo(lineRight, storyY + 9); ctx.stroke();
     storyY += bodyStep;
   });
+  ctx.save(); ctx.translate(710, 970); ctx.rotate(Math.PI); ctx.fillStyle = ink; ctx.textAlign = 'left'; ctx.font = 'bold 56px Georgia'; ctx.fillText(card.rank, 0, 0); ctx.font = '48px Georgia'; ctx.fillText(card.symbol, 3, 50); ctx.restore();
   const link = document.createElement('a'); link.download = `${card.rank}-${card.suit}-card.png`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-'); link.href = canvas.toDataURL('image/png'); link.click(); toast('High-resolution card image saved.');
 }
 function renderTextControls() {
